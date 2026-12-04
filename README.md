@@ -1,0 +1,2 @@
+# VERTEX-26
+VERTEX-2026-IoT-Workshop
