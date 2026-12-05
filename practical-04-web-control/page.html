@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<!--
+  VERTEX IoT Workshop - Practical 04: the web page
+
+  Open this file in VS Code and preview it (see README: "Design the page in VS Code").
+  On your computer the buttons only SHOW what they would send (preview mode).
+  On the ESP32 the same buttons really switch the LEDs, and the switch status updates by itself.
+
+  YOUR TASK A is below: add the GREEN LED and YELLOW LED buttons.
+  When the page looks good, copy everything in this file into PART 2 of template.ino.
+-->
+<html>
+<head>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>VERTEX IoT Control</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      text-align: center;
+      margin: 24px;
+      background: #f3f6fb;
+    }
+    h1 { color: #123d78; }
+    .panel {
+      max-width: 420px;
+      margin: auto;
+      padding: 18px;
+      background: white;
+      border-radius: 14px;
+    }
+    button {
+      padding: 13px 15px;
+      margin: 6px 3px;
+      border: 0;
+      border-radius: 8px;
+      background: #174ea6;
+      color: white;
+      font-size: 15px;
+      cursor: pointer;
+    }
+    #status { overflow-wrap: anywhere; }
+  </style>
+</head>
+<body>
+  <div class="panel">
+    <h1>VERTEX IoT Control</h1>
+    <p>Control devices connected to your ESP32.</p>
+
+    <h3>Red LED</h3>
+    <button onclick="control('red','on')">ON</button>
+    <button onclick="control('red','off')">OFF</button>
+
+    <h3>Blue LED</h3>
+    <button onclick="control('blue','on')">ON</button>
+    <button onclick="control('blue','off')">OFF</button>
+
+    <!-- YOUR TASK A: add the GREEN LED and YELLOW LED buttons here.
+         Look at the Red LED lines above: a title and two buttons.
+         Change the title, and change  red  to  green  or  yellow. -->
+
+    <h3>Buzzer</h3>
+    <button onclick="control('buzzer','on')">ON</button>
+    <button onclick="control('buzzer','off')">OFF</button>
+
+    <p id="status">Ready</p>
+
+    <h3>Switch (input)</h3>
+    <p id="switch">Switch: ...</p>
+  </div>
+
+  <script>
+    // Preview mode: the page is open on your computer (VS Code / browser), not on the ESP32.
+    const preview = location.protocol === 'file:' ||
+                    location.hostname === '127.0.0.1' || location.hostname === 'localhost';
+
+    // OUTPUT: a button calls control('red','on').
+    // This puts the data into the address:  /control?device=red&state=on
+    // and sends it to the ESP32. The ESP32's reply is shown on the page.
+    async function control(device, state) {
+      const status = document.getElementById('status');
+      const url = '/control?device=' + device + '&state=' + state;
+
+      if (preview) {
+        status.textContent = 'Preview: the ESP32 would receive  ' + url;
+        return;
+      }
+
+      status.textContent = 'Sending ' + url + ' ...';
+      try {
+        const response = await fetch(url);          // send the data to the ESP32
+        status.textContent = await response.text(); // show the ESP32's reply
+      } catch (error) {
+        status.textContent = 'No answer. Is your phone on the same Wi-Fi as the ESP32?';
+      }
+    }
+
+    // INPUT: ask the ESP32 about the switch, twice every second (ready, no changes needed).
+    async function readSwitch() {
+      const box = document.getElementById('switch');
+      if (preview) {
+        box.textContent = 'Preview: the page would ask  /switch';
+        return;
+      }
+      try {
+        const response = await fetch('/switch');
+        box.textContent = await response.text();
+      } catch (error) {
+        box.textContent = 'Switch: no answer';
+      }
+    }
+    setInterval(readSwitch, 500);
+    readSwitch();
+  </script>
+</body>
+</html>
